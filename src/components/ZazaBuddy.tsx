@@ -39,11 +39,8 @@ const SIDE_LINES: string[] = [
 ];
 
 function buddyReaction(reaction: ZazaReaction): Speech {
-  if (reaction.type === "mission") {
-    return {
-      pose: "celebrate",
-      text: `"${reaction.title}" is done! +${reaction.xp} XP. I am doing a happy spin around the sunflower!`,
-    };
+  if (reaction.type === "mission-action") {
+    return { pose: reaction.speech.pose, text: reaction.speech.text };
   }
   if (reaction.type === "achievement") {
     return {
@@ -58,8 +55,8 @@ function buddyReaction(reaction: ZazaReaction): Speech {
 }
 
 function sideReaction(reaction: ZazaReaction, name: string): Speech {
-  if (reaction.type === "mission") {
-    return { pose: "celebrate", text: `${name} is cheering: "${reaction.title}" done! +${reaction.xp} XP` };
+  if (reaction.type === "mission-action") {
+    return { pose: reaction.speech.pose, text: `${name}: ${reaction.speech.shortText}` };
   }
   if (reaction.type === "achievement") {
     return { pose: "proud", text: `Milestone unlocked: ${reaction.title}!` };
@@ -68,7 +65,7 @@ function sideReaction(reaction: ZazaReaction, name: string): Speech {
 }
 
 function sideLine(reaction: ZazaReaction): string {
-  if (reaction.type === "mission") return `"${reaction.title}" done! +${reaction.xp} XP`;
+  if (reaction.type === "mission-action") return reaction.speech.shortText;
   if (reaction.type === "achievement") return `Milestone unlocked: ${reaction.title}!`;
   return "Check-in saved. Honesty is rocket fuel.";
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { MobileDrawer, MobileHeader } from "../components/MobileNav";
 import { Sidebar } from "../components/Sidebar";
+import { ZazaToast } from "../components/ZazaToast";
 
 export function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -25,6 +26,7 @@ export function AppLayout() {
           <Outlet />
         </div>
       </main>
+      <ZazaToast />
     </div>
   );
 }

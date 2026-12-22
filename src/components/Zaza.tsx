@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-export type ZazaPose = "happy" | "celebrate" | "encourage" | "proud" | "curious";
+export type ZazaPose = "happy" | "celebrate" | "encourage" | "proud" | "curious" | "wink" | "sassy" | "strict" | "gentle";
 
 type ZazaProps = {
   pose?: ZazaPose;
@@ -88,6 +88,38 @@ const POSES: Record<ZazaPose, PoseSpec> = {
       ],
     },
   },
+  wink: {
+    tilt: 0,
+    lift: 0,
+    left: { d: "M46 130 C36 138 30 146 27 154", hand: [25, 158] },
+    right: {
+      d: "M154 130 C166 122 175 112 179 102",
+      hand: [181, 97],
+      fingers: [
+        [2, -11],
+        [7, -8],
+        [9, -3],
+      ],
+    },
+  },
+  sassy: {
+    tilt: -3,
+    lift: 0,
+    left: { d: "M46 130 C36 138 30 146 27 154", hand: [25, 158] },
+    right: { d: "M154 132 C166 136 176 142 183 148", hand: [187, 152] },
+  },
+  strict: {
+    tilt: 0,
+    lift: 0,
+    left: { d: "M46 128 C38 140 42 152 56 158", hand: [61, 159] },
+    right: { d: "M154 128 C162 140 158 152 144 158", hand: [139, 159] },
+  },
+  gentle: {
+    tilt: 0,
+    lift: -2,
+    left: { d: "M46 132 C52 130 58 126 63 122", hand: [67, 119] },
+    right: { d: "M154 132 C166 136 176 142 183 148", hand: [187, 152] },
+  },
 };
 
 function HeartAccent({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
@@ -161,6 +193,38 @@ export function Zaza({ pose = "happy", size = 140, className = "", title }: Zaza
         </>
       );
     }
+    if (pose === "wink") {
+      return (
+        <>
+          <path d="M65 70 Q79 64 93 70" />
+          <path d="M106 58 Q121 50 135 61" />
+        </>
+      );
+    }
+    if (pose === "sassy") {
+      return (
+        <>
+          <path d="M65 72 Q79 68 93 74" />
+          <path d="M106 60 Q121 54 135 60" />
+        </>
+      );
+    }
+    if (pose === "strict") {
+      return (
+        <>
+          <path d="M64 66 Q78 72 94 78" />
+          <path d="M106 78 Q122 72 136 66" />
+        </>
+      );
+    }
+    if (pose === "gentle") {
+      return (
+        <>
+          <path d="M65 68 Q79 62 93 66" />
+          <path d="M107 66 Q121 62 135 68" />
+        </>
+      );
+    }
     return (
       <>
         <path d="M65 70 Q79 64 93 70" />
@@ -214,6 +278,38 @@ export function Zaza({ pose = "happy", size = 140, className = "", title }: Zaza
         </>
       );
     }
+    if (pose === "wink") {
+      return (
+        <>
+          {closedEye(79)}
+          {openEye(121, 95)}
+        </>
+      );
+    }
+    if (pose === "sassy") {
+      return (
+        <>
+          {openEye(78, 98, 15, 16)}
+          {openEye(122, 98, 15, 16)}
+        </>
+      );
+    }
+    if (pose === "strict") {
+      return (
+        <>
+          {openEye(79, 96, 14, 17)}
+          {openEye(121, 96, 14, 17)}
+        </>
+      );
+    }
+    if (pose === "gentle") {
+      return (
+        <>
+          {openEye(79, 95, 16, 19)}
+          {openEye(121, 95, 16, 19)}
+        </>
+      );
+    }
     return (
       <>
         {openEye(79, 95)}
@@ -233,6 +329,18 @@ export function Zaza({ pose = "happy", size = 140, className = "", title }: Zaza
     }
     if (pose === "curious") {
       return <ellipse cx="105" cy="121" rx="5.2" ry="6.4" fill="#4b3461" stroke={OUTLINE} strokeWidth="2.4" />;
+    }
+    if (pose === "wink") {
+      return <path d="M88 118 Q100 129 112 118" stroke={OUTLINE} strokeWidth="3" strokeLinecap="round" fill="none" />;
+    }
+    if (pose === "sassy") {
+      return <path d="M86 120 Q102 128 116 115" stroke={OUTLINE} strokeWidth="3" strokeLinecap="round" fill="none" />;
+    }
+    if (pose === "strict") {
+      return <path d="M88 121 Q100 118 112 121" stroke={OUTLINE} strokeWidth="3" strokeLinecap="round" fill="none" />;
+    }
+    if (pose === "gentle") {
+      return <path d="M88 118 Q100 126 112 118" stroke={OUTLINE} strokeWidth="3" strokeLinecap="round" fill="none" />;
     }
     if (pose === "proud") {
       return <path d="M88 120 Q101 128 114 114" stroke={OUTLINE} strokeWidth="3" strokeLinecap="round" fill="none" />;

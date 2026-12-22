@@ -243,7 +243,22 @@ export function DashboardPage() {
               )}
               <div className="mission-list">
                 {openToday.map((mission) => (
-                  <MissionCard key={mission.id} mission={mission} onChanged={refresh} onXp={awardXp} />
+                  <MissionCard
+                    key={mission.id}
+                    mission={mission}
+                    onChanged={refresh}
+                    onXp={awardXp}
+                    zazaContext={{
+                      todayTotal,
+                      todayCompleted,
+                      openToday: openToday.length,
+                      pendingCount: pendingMissions.length,
+                      streak,
+                      longestStreak: stats?.longest_streak ?? 0,
+                      missionsCompleted: stats?.missions_completed ?? 0,
+                      missionsSkipped: stats?.missions_skipped ?? 0,
+                    }}
+                  />
                 ))}
               </div>
               {closedToday.length > 0 && (
@@ -251,7 +266,22 @@ export function DashboardPage() {
                   <p className="mission-group__label">Done or skipped today</p>
                   <div className="mission-list">
                     {closedToday.map((mission) => (
-                      <MissionCard key={mission.id} mission={mission} onChanged={refresh} onXp={awardXp} />
+                      <MissionCard
+                        key={mission.id}
+                        mission={mission}
+                        onChanged={refresh}
+                        onXp={awardXp}
+                        zazaContext={{
+                          todayTotal,
+                          todayCompleted,
+                          openToday: openToday.length,
+                          pendingCount: pendingMissions.length,
+                          streak,
+                          longestStreak: stats?.longest_streak ?? 0,
+                          missionsCompleted: stats?.missions_completed ?? 0,
+                          missionsSkipped: stats?.missions_skipped ?? 0,
+                        }}
+                      />
                     ))}
                   </div>
                 </>

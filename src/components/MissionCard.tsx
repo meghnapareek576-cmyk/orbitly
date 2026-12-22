@@ -3,7 +3,7 @@ import { CalendarClock, Check, Clock, Flag, SkipForward, Sparkles } from "lucide
 import type { GoalCategory, MissionPriority, MissionRow } from "../lib/database.types";
 import { completeMission, rescheduleMission, skipMission } from "../lib/db";
 import { addDaysToIso, formatShortIsoDate, todayLocalIso } from "../lib/utils";
-import { announceZaza } from "../lib/zaza";
+import { announceMissionAction, type ZazaProgressContext } from "../lib/zaza";
 import { Button } from "./Button";
 import { Spinner } from "./Spinner";
 
@@ -43,9 +43,21 @@ type MissionCardProps = {
   showDate?: boolean;
   onChanged: () => void | Promise<void>;
   onXp?: (amount: number) => void;
+  /** Progress context used for immediate Zaza reactions. */
+  zazaContext?: ZazaProgressContext;
 };
 
-export function MissionCard({ mission, showDate = false, onChanged, onXp }: MissionCardProps) {
+export function MissionCard({ mission, showDate = false, onChanged, onXp, zazaContext }: MissionCardProps) {
+  const context: ZazaProgressContext = zazaContext ?? {
+    todayTotal: 0,
+    todayCompleted: 0,
+    openToday: 0,
+    pendingCount: 0,
+    streak: 0,
+    longestStreak: 0,
+    missionsCompleted: 0,
+    missionsSkipped: 0,
+  };
   const today = todayLocalIso();
   const [panel, setPanel] = useState<Panel>(null);
   const [busy, setBusy] = useState<Busy>(null);
@@ -73,7 +85,15 @@ export function MissionCard({ mission, showDate = false, onChanged, onXp }: Miss
     setError(null);
     try {
       await completeMission(mission.id);
-      announceZaza({ type: "mission", title: mission.title, xp });
+      announceMissionAction({
+        action: "completed",
+        missionId: mission.id,
+        title: mission.title,
+        xp,
+        difficulty: mission.difficulty,
+        missionDate: mission.mission_date,
+        context,
+      });
       onXp?.(xp);
       await onChanged();
     } catch (err) {
@@ -94,6 +114,14 @@ export function MissionCard({ mission, showDate = false, onChanged, onXp }: Miss
     setError(null);
     try {
       await skipMission(mission.id, trimmed);
+      announceMissionAction({
+        action: "skipped",
+        missionId: mission.id,
+        title: mission.title,
+        missionDate: mission.mission_date,
+        reason: trimmed,
+        context,
+      });
       setReason("");
       setPanel(null);
       await onChanged();
@@ -114,6 +142,15 @@ export function MissionCard({ mission, showDate = false, onChanged, onXp }: Miss
     setError(null);
     try {
       await rescheduleMission(mission.id, newDate, reason.trim() || undefined);
+      announceMissionAction({
+        action: "rescheduled",
+        missionId: mission.id,
+        title: mission.title,
+        missionDate: mission.mission_date,
+        newDate,
+        reason: reason.trim() || undefined,
+        context,
+      });
       setReason("");
       setPanel(null);
       await onChanged();

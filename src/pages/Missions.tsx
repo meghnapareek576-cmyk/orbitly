@@ -47,6 +47,7 @@ export function MissionsPage() {
 
   const {
     all,
+    stats,
     loading,
     generating,
     loadError,
@@ -66,6 +67,7 @@ export function MissionsPage() {
 
   const openIds = useMemo(() => new Set(openToday.map((m) => m.id)), [openToday]);
   const closedToday = useMemo(() => todayMissions.filter((m) => !openIds.has(m.id)), [todayMissions, openIds]);
+  const todayCompletedCount = todayMissions.filter((m) => m.status === "completed").length;
 
   const counts: Record<Filter, number> = {
     Today: todayMissions.length,
@@ -199,7 +201,22 @@ export function MissionsPage() {
                 {planError && <PlanErrorBox compact message={planError} onRetry={() => void generatePlan(true)} />}
                 <div className="mission-list">
                   {openToday.map((mission) => (
-                    <MissionCard key={mission.id} mission={mission} onChanged={refresh} onXp={awardXp} />
+                    <MissionCard
+                      key={mission.id}
+                      mission={mission}
+                      onChanged={refresh}
+                      onXp={awardXp}
+                      zazaContext={{
+                        todayTotal: todayMissions.length,
+                        todayCompleted: todayCompletedCount,
+                        openToday: openToday.length,
+                        pendingCount: pendingMissions.length,
+                        streak: stats?.current_streak ?? 0,
+                        longestStreak: stats?.longest_streak ?? 0,
+                        missionsCompleted: stats?.missions_completed ?? 0,
+                        missionsSkipped: stats?.missions_skipped ?? 0,
+                      }}
+                    />
                   ))}
                 </div>
                 {closedToday.length > 0 && (
@@ -207,7 +224,22 @@ export function MissionsPage() {
                     <p className="mission-group__label">Done or skipped today</p>
                     <div className="mission-list">
                       {closedToday.map((mission) => (
-                        <MissionCard key={mission.id} mission={mission} onChanged={refresh} onXp={awardXp} />
+                        <MissionCard
+                          key={mission.id}
+                          mission={mission}
+                          onChanged={refresh}
+                          onXp={awardXp}
+                          zazaContext={{
+                            todayTotal: todayMissions.length,
+                            todayCompleted: todayCompletedCount,
+                            openToday: openToday.length,
+                            pendingCount: pendingMissions.length,
+                            streak: stats?.current_streak ?? 0,
+                            longestStreak: stats?.longest_streak ?? 0,
+                            missionsCompleted: stats?.missions_completed ?? 0,
+                            missionsSkipped: stats?.missions_skipped ?? 0,
+                          }}
+                        />
                       ))}
                     </div>
                   </>
@@ -231,6 +263,16 @@ export function MissionsPage() {
                     showDate
                     onChanged={refresh}
                     onXp={awardXp}
+                    zazaContext={{
+                      todayTotal: todayMissions.length,
+                      todayCompleted: todayCompletedCount,
+                      openToday: openToday.length,
+                      pendingCount: pendingMissions.length,
+                      streak: stats?.current_streak ?? 0,
+                      longestStreak: stats?.longest_streak ?? 0,
+                      missionsCompleted: stats?.missions_completed ?? 0,
+                      missionsSkipped: stats?.missions_skipped ?? 0,
+                    }}
                   />
                 ))}
               </div>
