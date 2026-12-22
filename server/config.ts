@@ -95,11 +95,18 @@ export function getServerPort(): number {
   return Number.isFinite(port) && port > 0 ? port : 8787;
 }
 
-/** Local dev binds to loopback. Cloud hosts (with PORT set) bind to all interfaces. */
+/** Local dev binds to loopback only. Known cloud hosts bind to all interfaces. */
 export function getServerHost(): string {
   const host = (process.env.HOST ?? "").trim();
   if (host) return host;
-  return process.env.PORT ? "0.0.0.0" : "127.0.0.1";
+  const onCloud = Boolean(
+    process.env.RENDER ??
+      process.env.FLY_APP_NAME ??
+      process.env.KOYEB_APP_NAME ??
+      process.env.ZEABUR ??
+      (process.env.NODE_ENV === "production" && process.env.PORT),
+  );
+  return onCloud ? "0.0.0.0" : "127.0.0.1";
 }
 
 export function getAllowedOrigin(): string | null {
