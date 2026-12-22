@@ -1,7 +1,7 @@
 import path from "node:path";
 import { existsSync } from "node:fs";
 import { authenticate, type AuthContext } from "./auth";
-import { getAllowedOrigin, getDeepSeekConfig, getServerHost, getServerPort, getSupabaseServerConfig } from "./config";
+import { getAllowedOrigin, getAiConfig, getServerHost, getServerPort, getSupabaseServerConfig } from "./config";
 import { HttpError, errorResponse, jsonResponse, readJsonBody, withCors } from "./http";
 import { enforceUserRateLimit } from "./rateLimit";
 import { runChat } from "./services/chat";
@@ -14,12 +14,12 @@ const ALLOWED_ORIGIN = getAllowedOrigin();
 const DIST_DIR = path.resolve(import.meta.dir, "..", "dist");
 
 function requireAiConfigured(): void {
-  const config = getDeepSeekConfig();
+  const config = getAiConfig();
   if (!config.configured) {
     throw new HttpError(
       503,
       "AI_NOT_CONFIGURED",
-      "The AI engine is not configured yet. Add DEEPSEEK_API_KEY to .env.local on the server and restart it.",
+      "The AI engine is not configured yet. Add GEMINI_API_KEY (free from aistudio.google.com/apikey) to .env.local on the server and restart it.",
     );
   }
 }
@@ -58,12 +58,12 @@ async function handleApi(request: Request): Promise<Response> {
 
   try {
     if (route === "/api/health" && request.method === "GET") {
-      const deepseek = getDeepSeekConfig();
+      const ai = getAiConfig();
       const supabase = getSupabaseServerConfig();
       return jsonResponse({
         ok: true,
         service: "orbitly-api",
-        deepseek: { configured: deepseek.configured, model: deepseek.model },
+        ai: { configured: ai.configured, provider: ai.provider, model: ai.model },
         supabase: { configured: supabase.configured },
       });
     }
@@ -182,8 +182,8 @@ Bun.serve({
   fetch: handleRequest,
 });
 
-const deepseek = getDeepSeekConfig();
+const ai = getAiConfig();
 const supabase = getSupabaseServerConfig();
 console.log(`[api] ORBITLY API on http://${host}:${port}`);
-console.log(`[api] DeepSeek: ${deepseek.configured ? `configured (model: ${deepseek.model})` : "NOT configured — set DEEPSEEK_API_KEY in .env.local"}`);
+console.log(`[api] AI (${ai.label}): ${ai.configured ? `configured (model: ${ai.model})` : `NOT configured — set ${ai.keyName} in .env.local`}`);
 console.log(`[api] Supabase: ${supabase.configured ? "configured" : "NOT configured — set SUPABASE_URL / SUPABASE_ANON_KEY (or the VITE_ versions)"}`);

@@ -383,7 +383,7 @@ export function CheckInPage() {
                   </Button>
                   <p className="checkin-form__note">
                     Your answers are saved to your account before Zaza replies. Feedback comes from
-                    DeepSeek using your real missions and recent check-ins.
+                    Zaza AI using your real missions and recent check-ins.
                   </p>
                 </form>
               </>
@@ -474,7 +474,7 @@ export function CheckInPage() {
                       <FeedbackView feedback={selected.ai_feedback} />
                       <div className="feedback__foot">
                         <span className="plan-foot">
-                          Written by Zaza (DeepSeek)
+                          Written by Zaza AI
                           {selected.ai_feedback_at ? ` · ${formatStamp(selected.ai_feedback_at)}` : ""}
                         </span>
                         <Link to="/missions" className="text-link">

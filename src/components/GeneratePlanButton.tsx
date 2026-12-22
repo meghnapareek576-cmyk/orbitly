@@ -13,7 +13,7 @@ type GeneratePlanButtonProps = {
   label?: string;
 };
 
-/** "New plan" button that asks DeepSeek for a fresh daily plan (with an inline confirm). */
+/** "New plan" button that asks Zaza AI for a fresh daily plan (with an inline confirm). */
 export function GeneratePlanButton({
   hasOpen,
   generating,

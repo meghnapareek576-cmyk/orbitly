@@ -11,7 +11,8 @@ services:
         sync: false
       - key: VITE_SUPABASE_ANON_KEY
         sync: false
-      - key: DEEPSEEK_API_KEY
+      # Free key from https://aistudio.google.com/apikey
+      - key: GEMINI_API_KEY
         sync: false
-      - key: DEEPSEEK_MODEL
-        value: deepseek-chat
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash-lite

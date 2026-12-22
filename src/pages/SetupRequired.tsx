@@ -127,9 +127,10 @@ export function SetupRequired() {
             <div>
               <h2>Start the AI service</h2>
               <p>
-                Add <code>DEEPSEEK_API_KEY</code> to <code>.env.local</code> (server only). Run{" "}
-                <code>bun run dev:api</code> next to <code>bun run dev</code>. Zaza's replies come
-                from DeepSeek through this backend; the key never reaches the browser.
+                Add a free <code>GEMINI_API_KEY</code> from Google AI Studio to{" "}
+                <code>.env.local</code> (server only). Run <code>bun run dev:api</code> next to{" "}
+                <code>bun run dev</code>. Zaza's replies come from Zaza AI through this backend;
+                the key never reaches the browser.
               </p>
             </div>
           </li>

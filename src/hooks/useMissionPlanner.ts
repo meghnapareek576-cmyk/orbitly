@@ -22,7 +22,7 @@ function sortByOrder(a: MissionRow, b: MissionRow): number {
 
 /**
  * Shared mission planner state for the Dashboard and My Missions pages.
- * Loads the user's missions and stats, builds today's plan with DeepSeek
+ * Loads the user's missions and stats, builds today's plan with Zaza AI
  * automatically when today has none, and exposes actions to regenerate or refresh.
  */
 export function useMissionPlanner() {

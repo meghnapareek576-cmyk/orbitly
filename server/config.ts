@@ -1,18 +1,77 @@
 /* Server-only configuration. Values come from .env.local or the environment. */
 
+export const GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 export const DEEPSEEK_ENDPOINT = "https://api.deepseek.com/chat/completions";
+export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite";
 export const DEFAULT_DEEPSEEK_MODEL = "deepseek-chat";
 
-export type DeepSeekConfig = {
+export type AiProvider = "gemini" | "deepseek";
+
+export type AiConfig = {
   apiKey: string;
   model: string;
   configured: boolean;
+  provider: AiProvider;
+  endpoint: string;
+  /** Human-readable provider name for logs and error messages. */
+  label: string;
+  /** Environment variable that holds the key. */
+  keyName: string;
 };
 
-export function getDeepSeekConfig(): DeepSeekConfig {
-  const apiKey = (process.env.DEEPSEEK_API_KEY ?? "").trim();
-  const model = (process.env.DEEPSEEK_MODEL ?? "").trim() || DEFAULT_DEEPSEEK_MODEL;
-  return { apiKey, model, configured: apiKey.length > 0 && !apiKey.toLowerCase().includes("your-") };
+function looksReal(key: string): boolean {
+  return key.length > 0 && !key.toLowerCase().includes("your-");
+}
+
+/**
+ * Free Gemini is the default AI provider. DeepSeek stays supported when only
+ * DEEPSEEK_API_KEY is set. If both keys exist, Gemini wins.
+ */
+export function getAiConfig(): AiConfig {
+  const geminiKey = (process.env.GEMINI_API_KEY ?? "").trim();
+  const deepseekKey = (process.env.DEEPSEEK_API_KEY ?? "").trim();
+
+  if (looksReal(geminiKey)) {
+    const model = (process.env.GEMINI_MODEL ?? process.env.AI_MODEL ?? "").trim() || DEFAULT_GEMINI_MODEL;
+    return {
+      apiKey: geminiKey,
+      model,
+      configured: true,
+      provider: "gemini",
+      endpoint: GEMINI_ENDPOINT,
+      label: "Gemini",
+      keyName: "GEMINI_API_KEY",
+    };
+  }
+
+  if (looksReal(deepseekKey)) {
+    const model = (process.env.DEEPSEEK_MODEL ?? process.env.AI_MODEL ?? "").trim() || DEFAULT_DEEPSEEK_MODEL;
+    return {
+      apiKey: deepseekKey,
+      model,
+      configured: true,
+      provider: "deepseek",
+      endpoint: DEEPSEEK_ENDPOINT,
+      label: "DeepSeek",
+      keyName: "DEEPSEEK_API_KEY",
+    };
+  }
+
+  const model = (process.env.GEMINI_MODEL ?? process.env.AI_MODEL ?? "").trim() || DEFAULT_GEMINI_MODEL;
+  return {
+    apiKey: "",
+    model,
+    configured: false,
+    provider: "gemini",
+    endpoint: GEMINI_ENDPOINT,
+    label: "Gemini",
+    keyName: "GEMINI_API_KEY",
+  };
+}
+
+/** Kept as an alias so older imports keep working. */
+export function getDeepSeekConfig(): AiConfig {
+  return getAiConfig();
 }
 
 export type SupabaseServerConfig = {

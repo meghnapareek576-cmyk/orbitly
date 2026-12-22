@@ -324,7 +324,7 @@ export function CompanionPage() {
               ))}
             </div>
             <p className="sage-panel__note">
-              Powered by DeepSeek · {blendLabel} {activeStyles.length > 1 ? "blend" : "style"}
+              Powered by Zaza AI · {blendLabel} {activeStyles.length > 1 ? "blend" : "style"}
             </p>
           </Card>
 

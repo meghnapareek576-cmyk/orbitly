@@ -1013,7 +1013,7 @@ function ReportBody({ report }: { report: WeeklyReportRow }) {
 
       <div className="feedback__foot">
         <span className="plan-foot">
-          Written by Zaza (DeepSeek){report.model ? ` · ${report.model}` : ""} · Saved{" "}
+          Written by Zaza AI{report.model ? ` · ${report.model}` : ""} · Saved{" "}
           {formatStamp(report.updated_at || report.created_at)}
         </span>
       </div>

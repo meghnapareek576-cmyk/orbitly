@@ -1,6 +1,6 @@
 /* =========================================================
    Client for the backend AI service (/api/*).
-   The DeepSeek key lives only on the server; this file only
+   The AI key lives only on the server; this file only
    sends the signed-in user's Supabase access token.
    ========================================================= */
 
@@ -232,7 +232,7 @@ export function generateWeeklyReport(input: { weekStart?: string; personality?: 
 export type ApiHealth = {
   ok: boolean;
   service: string;
-  deepseek: { configured: boolean; model: string };
+  ai: { configured: boolean; provider: string; model: string };
   supabase: { configured: boolean };
 };
 

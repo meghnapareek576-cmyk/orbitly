@@ -25,7 +25,7 @@ export function MissionSkeleton({ rows = 3 }: { rows?: number }) {
   );
 }
 
-/** Shown while DeepSeek writes today's plan. */
+/** Shown while Zaza AI writes today's plan. */
 export function PlanLoading() {
   return (
     <div className="plan-loading" role="status" aria-live="polite">

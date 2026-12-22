@@ -1,4 +1,4 @@
-import { DEEPSEEK_ENDPOINT, getDeepSeekConfig } from "./config";
+import { getAiConfig } from "./config";
 
 export type ChatMessage = {
   role: "system" | "user" | "assistant";
@@ -40,12 +40,12 @@ type CompletionOptions = {
  * Throws DeepSeekError with a clear message for every failure mode.
  */
 export async function createChatCompletion(options: CompletionOptions): Promise<CompletionResult> {
-  const config = getDeepSeekConfig();
+  const config = getAiConfig();
   if (!config.configured) {
     throw new DeepSeekError(
       503,
       "AI_NOT_CONFIGURED",
-      "The AI engine is not configured yet. Add DEEPSEEK_API_KEY to .env.local on the server and restart it.",
+      "The AI engine is not configured yet. Add GEMINI_API_KEY (free from aistudio.google.com/apikey) to .env.local on the server and restart it.",
     );
   }
 
@@ -55,7 +55,7 @@ export async function createChatCompletion(options: CompletionOptions): Promise<
   try {
     let response: Response;
     try {
-      response = await fetch(DEEPSEEK_ENDPOINT, {
+      response = await fetch(config.endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -67,7 +67,10 @@ export async function createChatCompletion(options: CompletionOptions): Promise<
           temperature: options.temperature ?? 0.7,
           max_tokens: options.maxTokens ?? 800,
           stream: false,
-          ...(options.json ? { response_format: { type: "json_object" } } : {}),
+          // Gemini's OpenAI-compatible endpoint does not need JSON mode:
+          // every prompt already asks for a JSON object, and the parser
+          // tolerates code fences.
+          ...(options.json && config.provider !== "gemini" ? { response_format: { type: "json_object" } } : {}),
         }),
         signal: controller.signal,
       });
@@ -82,7 +85,7 @@ export async function createChatCompletion(options: CompletionOptions): Promise<
       );
     }
 
-    if (!response.ok) throw await mapDeepSeekHttpError(response);
+    if (!response.ok) throw await mapDeepSeekHttpError(response, config.label, config.keyName);
 
     let data: {
       choices?: { message?: { content?: string } }[];
@@ -116,7 +119,7 @@ export async function createChatCompletion(options: CompletionOptions): Promise<
   }
 }
 
-async function mapDeepSeekHttpError(response: Response): Promise<DeepSeekError> {
+async function mapDeepSeekHttpError(response: Response, label: string, keyName: string): Promise<DeepSeekError> {
   let detail = "";
   try {
     const body = (await response.json()) as { error?: { message?: string } };
@@ -131,14 +134,14 @@ async function mapDeepSeekHttpError(response: Response): Promise<DeepSeekError> 
     return new DeepSeekError(
       502,
       "AI_AUTH_FAILED",
-      "The AI service rejected the server's API key. Check DEEPSEEK_API_KEY on the server.",
+      `The AI service rejected the server's API key. Check ${keyName} on the server.`,
     );
   }
   if (status === 402) {
     return new DeepSeekError(
       502,
       "AI_INSUFFICIENT_BALANCE",
-      "The DeepSeek account has no remaining balance. Top up your DeepSeek account and try again.",
+      `The ${label} account has no remaining balance. Top up your ${label} account and try again.`,
     );
   }
   if (status === 429) {
@@ -146,7 +149,7 @@ async function mapDeepSeekHttpError(response: Response): Promise<DeepSeekError> 
     return new DeepSeekError(
       429,
       "AI_RATE_LIMITED",
-      "The AI service is busy right now. Please wait a few seconds and try again.",
+      "The AI service limit is reached for now. Please wait a few seconds and try again.",
       Number.isFinite(retryAfter) && retryAfter > 0 ? { "retry-after": String(Math.ceil(retryAfter)) } : {},
     );
   }

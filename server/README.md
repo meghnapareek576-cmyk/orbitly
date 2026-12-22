@@ -1,18 +1,24 @@
-# AI backend (Bun + DeepSeek)
+# AI backend (Bun + Gemini / DeepSeek)
 
-This server is the only place where the DeepSeek API key lives. The browser
-calls `/api/*` with the signed-in user's Supabase access token. The server
-checks that token, reads the user's saved data with Row Level Security, calls
-DeepSeek, and saves the result to Supabase.
+The AI provider is Google Gemini by default (free tier, OpenAI-compatible
+endpoint). DeepSeek stays supported when only `DEEPSEEK_API_KEY` is set. This
+server is the only place where the AI API key lives. The browser calls
+`/api/*` with the signed-in user's Supabase access token. The server checks
+that token, reads the user's saved data with Row Level Security, calls the AI
+provider, and saves the result to Supabase.
 
 ## Setup
 
-1. Create a key at https://platform.deepseek.com (API keys).
+1. Get a free key in Google AI Studio: https://aistudio.google.com/apikey
+   (or use DeepSeek at https://platform.deepseek.com).
 2. In `.env.local` (next to the app, never committed) add:
 
    ```bash
-   DEEPSEEK_API_KEY=sk-...
-   DEEPSEEK_MODEL=deepseek-chat   # optional, this is the default
+   GEMINI_API_KEY=...
+   GEMINI_MODEL=gemini-2.5-flash-lite   # optional, this is the default
+   # Optional paid fallback (used only when GEMINI_API_KEY is empty):
+   # DEEPSEEK_API_KEY=sk-...
+   # DEEPSEEK_MODEL=deepseek-chat
    # The server reuses VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY.
    # Optional overrides:
    # SUPABASE_URL=...
@@ -36,8 +42,11 @@ Production: `bun run build`, then `bun run start`. The same server serves
 
 | Name | Used by | Notes |
 | --- | --- | --- |
-| `DEEPSEEK_API_KEY` | server only | Never exposed to the browser |
+| `GEMINI_API_KEY` | server only | Free key from Google AI Studio. Never exposed to the browser |
+| `GEMINI_MODEL` | server only | Default `gemini-2.5-flash-lite` |
+| `DEEPSEEK_API_KEY` | server only | Optional paid fallback, used only when `GEMINI_API_KEY` is empty |
 | `DEEPSEEK_MODEL` | server only | Default `deepseek-chat` |
+| `PORT` / `HOST` | server only | Set by cloud hosts. Local dev stays on `127.0.0.1:8787` |
 | `SUPABASE_URL` / `SUPABASE_ANON_KEY` | server only | Falls back to the `VITE_` versions |
 | `API_PORT` | server only | Default `8787` |
 | `VITE_API_BASE_URL` | browser | Only when the API is on another origin |
@@ -49,7 +58,7 @@ All AI routes need `Authorization: Bearer <supabase access token>` and a JSON bo
 
 | Route | Purpose |
 | --- | --- |
-| `GET /api/health` | Shows whether DeepSeek and Supabase are configured (no secrets) |
+| `GET /api/health` | Shows whether the AI provider and Supabase are configured (no secrets) |
 | `POST /api/chat` | `{ conversationId?, message, personality? }` — saves the message, calls DeepSeek with a token-trimmed context (profile, goals, missions, check-ins, open missions) plus the last 12 messages in this conversation. DeepSeek replies as JSON with a plain-text `reply` and optional `mission_changes` suggestions. The server validates the suggestions against real open missions, saves them in the assistant message metadata and returns both messages |
 | `POST /api/chat/mission-changes` | `{ messageId }` — applies the suggestions stored on one assistant message after the user confirms in chat. Each change is checked again (owned, still open, valid date or shorter length) before saving. Moves use `reschedule_mission`; shortening updates `estimated_minutes`; cancelling sets `cancelled`. Each change writes a `mission_events` row, marks the message as applied, and adds a `system` message to the chat with the result. This route does not call DeepSeek |
 | `POST /api/missions/generate` | `{ date?, count?, replace?, personality? }` — DeepSeek builds a daily plan from the saved profile, personality, 2027 and long-term goals, schedule, recent completion rates and check-ins. Each mission has a title, description, goal category, estimated minutes, difficulty, priority and completion criteria. The server validates them, blocks duplicates of recent titles, fits them to the user's available time, adapts workload (`gentle`, `steady` or `stretch`), and saves them. `replace: true` removes open AI missions for that day first |
@@ -100,13 +109,13 @@ Errors always look like `{ "error": { "code": "...", "message": "..." } }`.
 | --- | --- | --- |
 | 401 | `NOT_AUTHENTICATED` | Missing or expired Supabase token |
 | 503 | `SUPABASE_NOT_CONFIGURED` | Server lacks Supabase keys |
-| 503 | `AI_NOT_CONFIGURED` | Server lacks `DEEPSEEK_API_KEY` |
+| 503 | `AI_NOT_CONFIGURED` | Server lacks `GEMINI_API_KEY` (or `DEEPSEEK_API_KEY`) |
 | 429 | `RATE_LIMITED` | User sent more than 20 AI requests in a minute (in-memory limit, `Retry-After` header) |
-| 429 | `AI_RATE_LIMITED` | DeepSeek is rate limiting; includes `Retry-After` when DeepSeek sends one |
-| 502 | `AI_AUTH_FAILED` | DeepSeek rejected the key |
-| 502 | `AI_INSUFFICIENT_BALANCE` | DeepSeek account has no balance |
-| 502 | `AI_UNAVAILABLE` / `AI_EMPTY_RESPONSE` / `AI_INVALID_RESPONSE` | DeepSeek error or unusable output |
-| 504 | `AI_TIMEOUT` | DeepSeek took longer than 60 seconds |
+| 429 | `AI_RATE_LIMITED` | AI provider is rate limiting; includes `Retry-After` when sent |
+| 502 | `AI_AUTH_FAILED` | AI provider rejected the key |
+| 502 | `AI_INSUFFICIENT_BALANCE` | Paid AI account has no balance |
+| 502 | `AI_UNAVAILABLE` / `AI_EMPTY_RESPONSE` / `AI_INVALID_RESPONSE` | AI provider error or unusable output |
+| 504 | `AI_TIMEOUT` | AI provider took longer than 60 seconds |
 | 422 | `NO_DATA` | Weekly report requested for a week with no missions and no check-ins |
 | 503 | `SCHEMA_NOT_READY` | The database is missing tables/columns from the latest `schema.sql` |
 
