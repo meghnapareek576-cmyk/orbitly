@@ -15,7 +15,7 @@ provider, and saves the result to Supabase.
 
    ```bash
    GEMINI_API_KEY=...
-   GEMINI_MODEL=gemini-2.5-flash-lite   # optional, this is the default
+   GEMINI_MODEL=gemini-3.5-flash-lite   # optional, this is the default
    # Optional paid fallback (used only when GEMINI_API_KEY is empty):
    # DEEPSEEK_API_KEY=sk-...
    # DEEPSEEK_MODEL=deepseek-chat
@@ -43,7 +43,7 @@ Production: `bun run build`, then `bun run start`. The same server serves
 | Name | Used by | Notes |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | server only | Free key from Google AI Studio. Never exposed to the browser |
-| `GEMINI_MODEL` | server only | Default `gemini-2.5-flash-lite` |
+| `GEMINI_MODEL` | server only | Default `gemini-3.5-flash-lite` |
 | `DEEPSEEK_API_KEY` | server only | Optional paid fallback, used only when `GEMINI_API_KEY` is empty |
 | `DEEPSEEK_MODEL` | server only | Default `deepseek-chat` |
 | `PORT` / `HOST` | server only | Set by cloud hosts. Local dev stays on `127.0.0.1:8787` |

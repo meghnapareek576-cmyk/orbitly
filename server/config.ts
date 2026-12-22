@@ -2,7 +2,7 @@
 
 export const GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 export const DEEPSEEK_ENDPOINT = "https://api.deepseek.com/chat/completions";
-export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite";
+export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 export const DEFAULT_DEEPSEEK_MODEL = "deepseek-chat";
 
 export type AiProvider = "gemini" | "deepseek";
