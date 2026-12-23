@@ -1,7 +1,7 @@
 services:
   - type: web
     name: orbitly
-    runtime: bun
+    runtime: node
     plan: free
     buildCommand: bun install && bun run build
     startCommand: bun run start
